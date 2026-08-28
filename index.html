@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมข้อสอบภาษาอังกฤษ ป.1 แสนสนุก!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Mali', cursive;
+            background-color: #f0fdf4;
+            background-image: radial-gradient(#bbf7d0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        .font-fredoka {
+            font-family: 'Fredoka One', cursive;
+        }
+        .bounce-hover:hover {
+            transform: scale(1.05);
+            transition: all 0.2s ease-in-out;
+        }
+        .star-pop {
+            animation: pop 0.4s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .mascot-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+        @keyframes bounceShort {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        .animate-bounce-short {
+            animation: bounceShort 0.4s ease-out;
+        }
+        .option-btn {
+            transition: all 0.15s ease-in-out;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+        .option-correct {
+            background-color: #34d399 !important;
+            border-color: #059669 !important;
+            color: white !important;
+        }
+        .option-wrong {
+            background-color: #f87171 !important;
+            border-color: #dc2626 !important;
+            color: white !important;
+        }
+        .dictation-correct {
+            border-color: #34d399 !important;
+            background-color: #ecfdf5 !important;
+        }
+        .dictation-wrong {
+            border-color: #f87171 !important;
+            background-color: #fef2f2 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-12">
+
+    <!-- Header / Navbar -->
+    <header class="bg-amber-400 border-b-4 border-amber-500 p-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-4xl">🌟</span>
+                <div>
+                    <h1 class="text-2xl font-bold text-amber-950 font-fredoka tracking-wide">English Kids Game!</h1>
+                    <p class="text-xs text-amber-900 font-bold">แบบทดสอบภาษาอังกฤษ ป.1 แสนสนุก</p>
+                </div>
+            </div>
+            <div class="bg-white px-4 py-2 rounded-full border-2 border-amber-600 font-bold text-amber-800 shadow-sm flex items-center gap-2">
+                <span>คะแนน:</span>
+                <span id="score-display" class="text-2xl font-fredoka text-emerald-600">0</span>
+                <span>/ 25</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl mx-auto px-4 mt-6">
+
+        <!-- Welcome Banner -->
+        <div class="bg-sky-100 border-4 border-sky-300 rounded-3xl p-6 mb-8 text-center shadow-lg relative overflow-hidden">
+            <div class="absolute -right-4 -bottom-4 text-7xl opacity-20">🎈</div>
+            <div class="absolute -left-4 -top-4 text-7xl opacity-20">🎨</div>
+            <h2 class="text-2xl font-bold text-sky-800 mb-2">👋 สวัสดีครับ/ค่ะ น้องๆ ป.1!</h2>
+            <p class="text-sky-700 text-lg">มาสนุกกับการทำข้อสอบภาษาอังกฤษ สะสมดาว🌟 และตัวการ์ตูนสุดน่ารักกันเลย!</p>
+        </div>
+
+        <!-- Section 1: Dictation (5 Items) -->
+        <section class="mb-10">
+            <div class="bg-rose-500 text-white p-4 rounded-t-3xl border-t-4 border-x-4 border-rose-600 flex items-center justify-between">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-pen"></i> ส่วนที่ 1: Dictation เขียนคำศัพท์ (5 ข้อ)
+                </h2>
+                <span class="bg-rose-700 px-3 py-1 rounded-full text-xs font-bold">ข้อ 1 - 5</span>
+            </div>
+            <div class="bg-white border-b-4 border-x-4 border-rose-200 rounded-b-3xl p-6 shadow-md space-y-6">
+                <p class="text-slate-600 text-sm">💡 ฟังหรือดูภาพคำใบ้ แล้วพิมพ์คำศัพท์ภาษาอังกฤษให้ถูกต้อง (ตัวพิมพ์เล็ก):</p>
+                <div id="dictation-container" class="space-y-6">
+                    <!-- Dictation questions injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Multiple Choice Games (20 Items) -->
+        <section class="mb-10">
+            <div class="bg-emerald-500 text-white p-4 rounded-t-3xl border-t-4 border-x-4 border-emerald-600 flex items-center justify-between">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> ส่วนที่ 2: เกมตอบคำถามแสนสนุก (20 ข้อ)
+                </h2>
+                <span class="bg-emerald-700 px-3 py-1 rounded-full text-xs font-bold">ข้อ 6 - 25</span>
+            </div>
+            <div class="bg-white border-b-4 border-x-4 border-emerald-200 rounded-b-3xl p-6 shadow-md">
+                <div id="quiz-container" class="space-y-8">
+                    <!-- Quiz questions injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Finish Button / Score Summary -->
+        <div class="text-center my-8">
+            <button onclick="finishQuiz()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-2xl px-8 py-4 rounded-full border-b-4 border-amber-600 shadow-xl bounce-hover transition-all">
+                🎉 ส่งข้อสอบ & ดูสรุปคะแนนรวม 🎉
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Modal Success / Cartoon Popup -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full text-center border-4 border-amber-400 shadow-2xl relative animate-bounce-short">
+            <div id="modal-mascot" class="text-8xl mb-2 star-pop">🦁</div>
+            <h3 id="modal-title" class="text-3xl font-bold text-amber-600 font-fredoka mb-2">เก่งมากเลย!</h3>
+            <div id="modal-stars" class="text-4xl my-3 space-x-1 text-amber-400">
+                ⭐⭐⭐⭐⭐
+            </div>
+            <p id="modal-msg" class="text-slate-700 text-lg mb-6">น้องๆ ทำได้ยอดเยี่ยมที่สุดเลยครับ!</p>
+
+            <div class="bg-amber-50 rounded-2xl p-4 mb-6 border-2 border-amber-200">
+                <p class="text-slate-600 text-sm">คะแนนรวมที่ได้</p>
+                <p class="text-4xl font-fredoka text-emerald-600"><span id="final-score">0</span> / 25</p>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="resetQuiz()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold text-base px-6 py-3 rounded-full border-b-4 border-sky-700 flex-1 shadow-lg">
+                    🔄 เล่นใหม่
+                </button>
+                <button onclick="closeModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-base px-6 py-3 rounded-full border-b-4 border-emerald-700 flex-1 shadow-lg">
+                    ตกลง 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Sticker / Floating Character on correct answer -->
+    <div id="floating-sticker" class="fixed bottom-10 right-10 pointer-events-none hidden z-40 transition-all transform duration-500">
+        <div class="bg-white p-4 rounded-2xl border-4 border-amber-400 shadow-2xl text-center flex flex-col items-center">
+            <span id="sticker-emoji" class="text-6xl animate-bounce">🦄</span>
+            <span id="sticker-text" class="font-bold text-amber-600 text-sm mt-1">ถูกต้องแล้วจ้า! 🌟</span>
+        </div>
+    </div>
+
+    <script>
+        // Audio Synthesizer for Text to Speech
+        function speakWord(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8; // Slow for kids
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("เบราว์เซอร์ของคุณไม่รองรับการออกเสียงอัตโนมัติ");
+            }
+        }
+
+        // Data 1: Dictation (5 items)
+        const dictations = [
+            { id: 1, word: 'body', hint: 'ร่างกาย (b _ _ y)', emoji: '🧍', translation: 'ร่างกาย' },
+            { id: 2, word: 'foot', hint: 'เท้า (f _ _ t)', emoji: '🦶', translation: 'เท้า' },
+            { id: 3, word: 'shoulders', hint: 'หัวไหล่ (s _ _ _ _ _ _ r s)', emoji: '🤷', translation: 'หัวไหล่' },
+            { id: 4, word: 'dirty', hint: 'สกปรก (d _ _ t y)', emoji: '🐷', translation: 'สกปรก' },
+            { id: 5, word: 'clean', hint: 'สะอาด (c _ _ a n)', emoji: '✨', translation: 'สะอาด' }
+        ];
+
+        // Data 2: 20 Game Questions for Grade 1
+        const quizQuestions = [
+            // Body & Opposites (linked to dictation)
+            { id: 6, q: 'คำศัพท์ใดแปลว่า "หัวไหล่"?', options: ['Foot', 'Shoulders', 'Head'], ans: 1, emoji: '🤷' },
+            { id: 7, q: 'ตรงข้ามกับ "clean" (สะอาด) คือคำว่าอะไร?', options: ['Dirty', 'Good', 'Happy'], ans: 0, emoji: '🧼' },
+            { id: 8, q: 'รูปนี้คืออะไร? 🦶', options: ['Hand', 'Foot', 'Arm'], ans: 1, emoji: '🦶' },
+            { id: 9, q: 'ข้อใดคือคำว่า "ร่างกาย"?', options: ['Body', 'Leg', 'Face'], ans: 0, emoji: '🧍' },
+            { id: 10, q: 'ลูกหมูมอมแมมตัวนี้ดู... 🐷 (dirty / clean)', options: ['Clean', 'Dirty', 'Small'], ans: 1, emoji: '🐷' },
+
+            // Animals & Colors
+            { id: 11, q: '"Cat" คือสัตว์ชนิดใด?', options: ['สุนัข', 'แมว', 'นก'], ans: 1, emoji: '🐱' },
+            { id: 12, q: 'สุนัข ภาษาอังกฤษเรียกว่าอะไร?', options: ['Dog', 'Pig', 'Duck'], ans: 0, emoji: '🐶' },
+            { id: 13, q: 'สีแดง ภาษาอังกฤษคือคำว่าอะไร?', options: ['Blue', 'Yellow', 'Red'], ans: 2, emoji: '🔴' },
+            { id: 14, q: 'คำว่า "Yellow" คือสีอะไร?', options: ['สีเหลือง', 'สีเขียว', 'สีฟ้า'], ans: 0, emoji: '🟡' },
+            { id: 15, q: 'กระต่าย 🐰 ภาษาอังกฤษคือคำว่าอะไร?', options: ['Rabbit', 'Monkey', 'Fish'], ans: 0, emoji: '🐰' },
+
+            // Numbers
+            { id: 16, q: 'หมายเลข 1 ภาษาอังกฤษคืออะไร?', options: ['Two', 'One', 'Three'], ans: 1, emoji: '1️⃣' },
+            { id: 17, q: 'คำว่า "Five" คือตัวเลขใด?', options: ['3', '4', '5'], ans: 2, emoji: '5️⃣' },
+            { id: 18, q: 'นับจำนวนดาว: ⭐⭐⭐ มีกี่ดวง?', options: ['Two', 'Three', 'Four'], ans: 1, emoji: '⭐' },
+            { id: 19, q: 'หมายเลข 10 ภาษาอังกฤษคือคำว่าอะไร?', options: ['Ten', 'Seven', 'Six'], ans: 0, emoji: '🔟' },
+
+            // Greetings & Classroom Objects
+            { id: 20, q: 'เมื่อเจอกันตอนเช้า ควรพูดทักทายว่าอย่างไร?', options: ['Good morning', 'Good night', 'Goodbye'], ans: 0, emoji: '☀️' },
+            { id: 21, q: 'คำว่า "Apple" 🍎 ขึ้นต้นด้วยตัวอักษรใด?', options: ['B', 'A', 'C'], ans: 1, emoji: '🍎' },
+            { id: 22, q: 'สิ่งนี้คืออะไร? ✏️', options: ['Book', 'Pencil', 'Ruler'], ans: 1, emoji: '✏️' },
+            { id: 23, q: 'คำว่า "Thank you" แปลว่าอะไร?', options: ['ขอโทษ', 'ขอบคุณ', 'ลาก่อน'], ans: 1, emoji: '🙏' },
+            { id: 24, q: 'เมื่อจะกล่าว "ลาก่อน" ต้องพูดว่าอย่างไร?', options: ['Hello', 'Goodbye', 'Sorry'], ans: 1, emoji: '👋' },
+            { id: 25, q: 'หนังสือ 📖 ภาษาอังกฤษคือคำว่าอะไร?', options: ['Book', 'Pen', 'Bag'], ans: 0, emoji: '📖' }
+        ];
+
+        let answeredStatus = {}; // Keep track of answered items { id: true/false }
+        let score = 0;
+        const TOTAL_QUESTIONS = dictations.length + quizQuestions.length;
+
+        // Initialize App
+        window.onload = function () {
+            renderDictation();
+            renderQuiz();
+        };
+
+        // ---------- Render Dictation Section ----------
+        function renderDictation() {
+            const container = document.getElementById('dictation-container');
+            container.innerHTML = '';
+
+            dictations.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.id = `dictation-card-${item.id}`;
+                card.className = 'bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4';
+
+                card.innerHTML = `
+                    <div class="text-5xl flex-shrink-0">${item.emoji}</div>
+                    <div class="flex-1 w-full">
+                        <p class="font-bold text-rose-700 mb-1">ข้อ ${index + 1}. ${item.hint}</p>
+                        <p class="text-xs text-slate-500 mb-2">แปลว่า: ${item.translation}</p>
+                        <div class="flex items-center gap-2">
+                            <button onclick="speakWord('${item.word}')" title="ฟังเสียง"
+                                class="bg-sky-400 hover:bg-sky-500 text-white w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center shadow border-b-2 border-sky-600 bounce-hover">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                            <input type="text" id="dictation-input-${item.id}" placeholder="พิมพ์คำตอบที่นี่..."
+                                class="flex-1 border-2 border-rose-300 rounded-full px-4 py-2 focus:outline-none focus:border-rose-500 text-lg"
+                                onkeydown="if(event.key==='Enter'){checkDictation(${item.id})}">
+                            <button onclick="checkDictation(${item.id})"
+                                class="bg-rose-500 hover:bg-rose-600 text-white font-bold px-5 py-2 rounded-full shadow border-b-2 border-rose-700 bounce-hover flex-shrink-0">
+                                ตรวจ
+                            </button>
+                        </div>
+                        <p id="dictation-feedback-${item.id}" class="text-sm mt-2 font-bold"></p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkDictation(id) {
+            if (answeredStatus[id] !== undefined) return; // already answered
+
+            const item = dictations.find(d => d.id === id);
+            const input = document.getElementById(`dictation-input-${id}`);
+            const card = document.getElementById(`dictation-card-${id}`);
+            const feedback = document.getElementById(`dictation-feedback-${id}`);
+            const userAnswer = input.value.trim().toLowerCase();
+            const isCorrect = userAnswer === item.word.toLowerCase();
+
+            input.disabled = true;
+            answeredStatus[id] = isCorrect;
+
+            if (isCorrect) {
+                score++;
+                card.classList.add('dictation-correct');
+                feedback.className = 'text-sm mt-2 font-bold text-emerald-600';
+                feedback.innerHTML = `✅ ถูกต้องเยี่ยมมาก! คำตอบคือ "${item.word}"`;
+                showSticker(true);
+                fireConfetti();
+            } else {
+                card.classList.add('dictation-wrong');
+                feedback.className = 'text-sm mt-2 font-bold text-rose-600';
+                feedback.innerHTML = `❌ ยังไม่ถูกจ้า คำตอบที่ถูกต้องคือ "${item.word}"`;
+                showSticker(false);
+            }
+
+            updateScoreDisplay();
+        }
+
+        // ---------- Render Quiz Section ----------
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.id = `quiz-card-${item.id}`;
+                card.className = 'bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4';
+
+                const optionsHtml = item.options.map((opt, i) => `
+                    <button id="quiz-opt-${item.id}-${i}" onclick="selectAnswer(${item.id}, ${i})"
+                        class="option-btn bg-white border-2 border-emerald-300 hover:bg-emerald-100 text-slate-700 font-bold py-3 px-4 rounded-xl shadow-sm w-full text-left">
+                        ${String.fromCharCode(65 + i)}. ${opt}
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 mb-3">
+                        <div class="text-4xl flex-shrink-0">${item.emoji}</div>
+                        <p class="font-bold text-emerald-800 text-lg">ข้อ ${index + 6}. ${item.q}</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${optionsHtml}
+                    </div>
+                    <p id="quiz-feedback-${item.id}" class="text-sm mt-3 font-bold"></p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectAnswer(qid, selectedIndex) {
+            if (answeredStatus[qid] !== undefined) return; // already answered
+
+            const item = quizQuestions.find(q => q.id === qid);
+            const isCorrect = selectedIndex === item.ans;
+            answeredStatus[qid] = isCorrect;
+
+            // Disable all options for this question, style correct/wrong
+            item.options.forEach((opt, i) => {
+                const btn = document.getElementById(`quiz-opt-${qid}-${i}`);
+                btn.disabled = true;
+                if (i === item.ans) {
+                    btn.classList.add('option-correct');
+                } else if (i === selectedIndex) {
+                    btn.classList.add('option-wrong');
+                }
+            });
+
+            const feedback = document.getElementById(`quiz-feedback-${qid}`);
+            if (isCorrect) {
+                score++;
+                feedback.className = 'text-sm mt-3 font-bold text-emerald-600';
+                feedback.innerHTML = '✅ เก่งมาก! ตอบถูกต้องจ้า 🎉';
+                showSticker(true);
+                fireConfetti();
+            } else {
+                feedback.className = 'text-sm mt-3 font-bold text-rose-600';
+                feedback.innerHTML = `❌ ยังไม่ถูก คำตอบที่ถูกต้องคือ "${item.options[item.ans]}"`;
+                showSticker(false);
+            }
+
+            updateScoreDisplay();
+        }
+
+        // ---------- Shared Helpers ----------
+        function updateScoreDisplay() {
+            document.getElementById('score-display').textContent = score;
+        }
+
+        function showSticker(isCorrect) {
+            const sticker = document.getElementById('floating-sticker');
+            const emoji = document.getElementById('sticker-emoji');
+            const text = document.getElementById('sticker-text');
+
+            if (isCorrect) {
+                const goodEmojis = ['🦄', '🐻', '🐼', '🦁', '🐨'];
+                emoji.textContent = goodEmojis[Math.floor(Math.random() * goodEmojis.length)];
+                text.textContent = 'ถูกต้องแล้วจ้า! 🌟';
+                text.className = 'font-bold text-amber-600 text-sm mt-1';
+            } else {
+                emoji.textContent = '🐢';
+                emoji.classList.add('mascot-shake');
+                text.textContent = 'พยายามอีกนิดนะ! 💪';
+                text.className = 'font-bold text-slate-500 text-sm mt-1';
+            }
+
+            sticker.classList.remove('hidden');
+            setTimeout(() => {
+                sticker.classList.add('hidden');
+                emoji.classList.remove('mascot-shake');
+            }, 1500);
+        }
+
+        function fireConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 60,
+                    spread: 60,
+                    origin: { y: 0.7 }
+                });
+            }
+        }
+
+        // ---------- Finish / Modal ----------
+        function finishQuiz() {
+            const answeredCount = Object.keys(answeredStatus).length;
+
+            if (answeredCount < TOTAL_QUESTIONS) {
+                const remaining = TOTAL_QUESTIONS - answeredCount;
+                if (!confirm(`น้องๆ ยังตอบไม่ครบนะ เหลืออีก ${remaining} ข้อ! ต้องการส่งข้อสอบเลยไหม?`)) {
+                    return;
+                }
+            }
+
+            const percent = score / TOTAL_QUESTIONS;
+            const mascot = document.getElementById('modal-mascot');
+            const title = document.getElementById('modal-title');
+            const stars = document.getElementById('modal-stars');
+            const msg = document.getElementById('modal-msg');
+
+            let starCount, mascotEmoji, titleText, msgText;
+
+            if (percent >= 0.9) {
+                starCount = 5; mascotEmoji = '🦁'; titleText = 'สุดยอดไปเลย!';
+                msgText = 'น้องๆ เก่งมากๆ ทำคะแนนได้เกือบเต็มเลย! 🏆';
+                fireConfetti(); setTimeout(fireConfetti, 300); setTimeout(fireConfetti, 600);
+            } else if (percent >= 0.7) {
+                starCount = 4; mascotEmoji = '🐼'; titleText = 'เก่งมากเลย!';
+                msgText = 'น้องๆ ทำได้ยอดเยี่ยมมากเลยครับ/ค่ะ! 🎉';
+                fireConfetti();
+            } else if (percent >= 0.5) {
+                starCount = 3; mascotEmoji = '🐨'; titleText = 'ทำได้ดีมาก!';
+                msgText = 'เก่งขึ้นเรื่อยๆ แล้วนะ ฝึกอีกนิดจะเก่งกว่านี้! 👍';
+            } else if (percent >= 0.3) {
+                starCount = 2; mascotEmoji = '🐰'; titleText = 'พยายามได้ดี!';
+                msgText = 'ไม่เป็นไรนะ ลองทบทวนแล้วมาเล่นใหม่กันอีกครั้ง! 💪';
+            } else {
+                starCount = 1; mascotEmoji = '🐢'; titleText = 'สู้ๆ นะครับ/คะ!';
+                msgText = 'ค่อยๆ ฝึกไปทีละนิด แล้วน้องๆ จะเก่งขึ้นแน่นอน! 🌱';
+            }
+
+            mascot.textContent = mascotEmoji;
+            mascot.classList.add('star-pop');
+            title.textContent = titleText;
+            stars.textContent = '⭐'.repeat(starCount) + '☆'.repeat(5 - starCount);
+            msg.textContent = msgText;
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+            document.getElementById('modal-overlay').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+            document.getElementById('modal-overlay').classList.remove('flex');
+        }
+
+        function resetQuiz() {
+            score = 0;
+            answeredStatus = {};
+            updateScoreDisplay();
+            renderDictation();
+            renderQuiz();
+            closeModal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
